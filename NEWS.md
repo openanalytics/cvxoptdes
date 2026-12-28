@@ -2,7 +2,7 @@
 
 * Use (better supported) `cli` instead of `progress` progress bars
 * Fix: register C routines with forceSymbols = TRUE 
-* Fix: running examples times out on MKL
+* Fix: update to SCS 3.4.0 to fix hanging example on MKL
 
 # cvxoptdes 1.0.1
 

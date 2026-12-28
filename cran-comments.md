@@ -2,7 +2,7 @@
 
 * System requirements: GNU make, CMake
 * Fixes CRAN check issues:
-  - MKL: issue running examples (time out) 
+  - MKL: update to SCS 3.4.0 to fix hanging example
   - fedora gcc/clang: register C routines with forceSymbols = TRUE 
 
 ## Test environments
