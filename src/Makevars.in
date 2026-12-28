@@ -55,6 +55,5 @@ scs_build:
 				-DUSE_OPENMP:bool=OFF \
 				-DLAPACK_LINK_LIBRARIES="$(LAPACK_LIBS) $(BLAS_LIBS) $(FLIBS)" \
 				-DUSE_LAPACK:bool=ON \
-				-DUSE_SPECTRAL_CONES:bool=$(SPECTRAL_CONES) \
-				-DUSE_CSD_CONE:bool=OFF; \
+				-DUSE_SPECTRAL_CONES:bool=$(SPECTRAL_CONES); \
 			$(MAKE) -C build)
