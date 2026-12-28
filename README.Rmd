@@ -9,6 +9,14 @@ output:
 
 # cvxoptdes <img src='man/figures/logo.svg' align="right" alt="cvxoptdes sticker" width="20%"/>
 
+  <!-- badges: start -->
+
+  [![CRAN status](https://www.r-pkg.org/badges/version/cvxoptdes)](https://CRAN.R-project.org/package=cvxoptdes)
+  [![R-CMD-check](https://github.com/openanalytics/cvxoptdes/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/openanalytics/cvxoptdes/actions/workflows/R-CMD-check.yaml)
+  [![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
+  
+  <!-- badges: end -->
+
 An R-package for *convex optimal experiment design*, using exclusively open-source optimization solvers. `cvxoptdes` provides an object-oriented interface (using [R6](https://r6.r-lib.org/)) to specify and optimize designs for linear models, generalized linear/additive models, nonlinear models, and random intercept linear mixed models. It supports optimization and augmentation of weighted, penalized and convex constrained approximate designs across a discrete grid of candidate points by solving a second-order cone program using the [Splitting Cone Solver (SCS)](https://www.cvxgrp.org/scs/) and optimal rounding to integer-valued designs using point-exchange algorithms or mixed-integer programming with the [HiGHS](https://highs.dev/) solver for orthogonally constrained designs. For details, see [Chau et al. (2026)](https://doi.org/10.48550/arXiv.2610.14288). 
 
 ## Installation
@@ -151,5 +159,5 @@ Learn more at https://repos.openanalytics.eu/docs/cvxoptdes/
 
 ---
 
-**(c) Copyright Open Analytics NV, 2026 - Apache License 2.0**
+**(c) Copyright Open Analytics NV, 2027 - Apache License 2.0**
 

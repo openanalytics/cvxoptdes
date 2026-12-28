@@ -3,6 +3,16 @@
 
 # cvxoptdes <img src='man/figures/logo.svg' align="right" alt="cvxoptdes sticker" width="20%"/>
 
+<!-- badges: start -->
+
+[![CRAN
+status](https://www.r-pkg.org/badges/version/cvxoptdes)](https://CRAN.R-project.org/package=cvxoptdes)
+[![R-CMD-check](https://github.com/openanalytics/cvxoptdes/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/openanalytics/cvxoptdes/actions/workflows/R-CMD-check.yaml)
+[![Lifecycle:
+experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
+
+<!-- badges: end -->
+
 An R-package for *convex optimal experiment design*, using exclusively
 open-source optimization solvers. `cvxoptdes` provides an
 object-oriented interface (using [R6](https://r6.r-lib.org/)) to specify
@@ -162,4 +172,4 @@ Learn more at <https://repos.openanalytics.eu/docs/cvxoptdes/>
 
 ------------------------------------------------------------------------
 
-**(c) Copyright Open Analytics NV, 2026 - Apache License 2.0**
+**(c) Copyright Open Analytics NV, 2027 - Apache License 2.0**
