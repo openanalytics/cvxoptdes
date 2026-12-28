@@ -1,9 +1,9 @@
-## CRAN package version 1.0.1
+## CRAN package version 1.0.2
 
 * System requirements: GNU make, CMake
 * Fixes CRAN check issues:
-  - LTO/gcc-asan: fixed SCS compilation warnings
-  - macos-x86_64/macos-arm64: fix issue locating CMake (macos) in configure
+  - MKL: issue running examples (time out) 
+  - fedora gcc/clang: register C routines with forceSymbols = TRUE 
 
 ## Test environments
 

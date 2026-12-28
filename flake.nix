@@ -30,6 +30,7 @@
       roxygen2
       tictoc
       ggplot2
+      rhub
     ];
 
     devTools = pkgs: with pkgs; [

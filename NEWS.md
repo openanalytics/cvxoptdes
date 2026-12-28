@@ -1,3 +1,9 @@
+# cvxoptdes 1.0.2
+
+* Use (better supported) `cli` instead of `progress` progress bars
+* Fix: register C routines with forceSymbols = TRUE 
+* Fix: running examples times out on MKL
+
 # cvxoptdes 1.0.1
 
 * Fix: cmake path not found on macos
