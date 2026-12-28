@@ -8,7 +8,7 @@
 
 #include "highs_c_api.h"
 
-/* R_highs_solve function arguments */
+/* highs_solve function arguments */
 typedef struct
 {
     SEXP L;
@@ -28,10 +28,10 @@ typedef struct
     void *highs;
 } hdata;
 
-static SEXP C_highs_solve(void *data);
+static SEXP highs_solve_impl(void *data);
 
 /* cleanup memory */
-static void R_highs_solve_cleanup(void *data, Rboolean jump)
+static void highs_solve_cleanup(void *data, Rboolean jump)
 {
     if(data)
     {
@@ -121,7 +121,7 @@ static void set_highs_options(void *highs, SEXP ctrl, int type)
     UNPROTECT(1);
 }
 
-SEXP R_highs_available(SEXP null)
+SEXP highs_available(SEXP null)
 {
     return Rf_ScalarLogical(TRUE);
 }
@@ -147,7 +147,7 @@ SEXP R_highs_available(SEXP null)
  * @param[in] write_mps (optional) .mps file location to export HiGHS problem  
  * @return R list
  */
-SEXP R_highs_solve(SEXP L, SEXP lwr, SEXP upr, SEXP A, SEXP lhs, SEXP rhs, SEXP types, SEXP maximum, 
+SEXP highs_solve(SEXP L, SEXP lwr, SEXP upr, SEXP A, SEXP lhs, SEXP rhs, SEXP types, SEXP maximum, 
     SEXP offset, SEXP ctrl_dbl, SEXP ctrl_int, SEXP ctrl_bool, SEXP ctrl_str, SEXP write_mps)
 {
     /* function arguments */
@@ -156,12 +156,12 @@ SEXP R_highs_solve(SEXP L, SEXP lwr, SEXP upr, SEXP A, SEXP lhs, SEXP rhs, SEXP 
     pars.highs = Highs_create();
 
     /* safe function call */
-    SEXP ans = R_UnwindProtect(C_highs_solve, &pars, R_highs_solve_cleanup, &pars, NULL);
+    SEXP ans = R_UnwindProtect(highs_solve_impl, &pars, highs_solve_cleanup, &pars, NULL);
 
     return ans;
 }
 
-static SEXP C_highs_solve(void *data)
+static SEXP highs_solve_impl(void *data)
 {
     /* unpack function arguments */
     hdata *pars = data;
@@ -321,12 +321,12 @@ static SEXP C_highs_solve(void *data)
 
 #else
 
-SEXP R_highs_available(SEXP null)
+SEXP highs_available(SEXP null)
 {
     return Rf_ScalarLogical(FALSE);
 }
 
-SEXP R_highs_solve(SEXP L, SEXP lwr, SEXP upr, SEXP A, SEXP lhs, SEXP rhs, SEXP types, SEXP maximum, SEXP offset, SEXP ctrl_dbl, SEXP ctrl_int, SEXP ctrl_bool, SEXP ctrl_str, SEXP write_mps)
+SEXP highs_solve(SEXP L, SEXP lwr, SEXP upr, SEXP A, SEXP lhs, SEXP rhs, SEXP types, SEXP maximum, SEXP offset, SEXP ctrl_dbl, SEXP ctrl_int, SEXP ctrl_bool, SEXP ctrl_str, SEXP write_mps)
 {
     return R_NilValue;
 }

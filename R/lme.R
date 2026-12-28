@@ -383,25 +383,20 @@ lme_design <- R6Class(
       if(identical(criterion, "alias") || is.na(self$eta) || self$eta <= 0) {
         max_iter <- 1
       }
-      if(max_iter > 1 && isTRUE(show_progress)) {
-        pb <- progress_bar$new(
-          format = "Iter.: :iter crit.: :crit) [:bar] :percent (:elapsed)",
-          total = max_iter,
-          clear = FALSE,
-          show_after = 0
-        )
-        pb$tick(
-          tokens = list(
-            iter = 1L,
-            crit = "N/A"
-          )
-        )
-      }
       crit <- 0
       warm_start <- NULL
       design_weights <- NULL
       M <- NULL
       sca_terms <- list(X = private$.X)
+      pb <- NULL
+      if(max_iter > 1 && isTRUE(show_progress)) {
+        pb <- cli::cli_progress_bar(
+          format = "Iter. {cli::pb_current} (crit.: {signif(crit, 3)}) [{cli::pb_bar}] {cli::pb_percent} ({cli::pb_elapsed})",
+          total = max_iter,
+          clear = TRUE
+        )
+        cli::cli_progress_update(set = 1, id = pb, force = TRUE)
+      }
       for(iter in seq_len(max_iter)) {
         ## optimize
         design <- optimize_impl(
@@ -421,7 +416,8 @@ lme_design <- R6Class(
         )
         if(suppressWarnings(check_status(design))) {
           if(iter > 1) {
-            Minv <- tryCatch(chol2inv(chol(M)), error = function(e) 0)  ## can M be singular?
+            Minv <- tryCatch(chol2inv(chol(M)), error = function(e) NULL)
+            if(is.null(Minv)) break ## can M be singular?
             ## backtracking line search
             for(alpha in 0.5^(0:9)) {
               new_weights <- design_weights + alpha * (design$w - design_weights)
@@ -467,14 +463,15 @@ lme_design <- R6Class(
         } else {
           break
         }
-        if(max_iter > 1 && isTRUE(show_progress) && iter < max_iter) {
-          pb$tick(
-            tokens = list(
-              iter = iter + 1,
-              crit = sprintf("%.3g", crit)
-            )
+        if(!is.null(pb) && iter < max_iter) { 
+          cli::cli_progress_update(
+            set = iter + 1,
+            id = pb
           )
         }
+      }
+      if(!is.null(pb)) { 
+        cli::cli_progress_done(id = pb)
       }
       self$design_weights <- structure(
         design_weights,
@@ -531,25 +528,20 @@ lme_design <- R6Class(
       if(identical(criterion, "alias") || is.na(self$eta) || self$eta <= 0) {
         max_iter <- 1
       }
-      if(max_iter > 1 && isTRUE(show_progress)) {
-        pb <- progress_bar$new(
-          format = "Iter.: :iter crit.: :crit) [:bar] :percent (:elapsed)",
-          total = max_iter,
-          clear = FALSE,
-          show_after = 0
-        )
-        pb$tick(
-          tokens = list(
-            iter = 1L,
-            crit = "N/A"
-          )
-        )
-      }
       crit <- 0
       warm_start <- NULL
       design_weights <- NULL
       M <- NULL
       sca_terms <- list(X = private$.X)
+      pb <- NULL
+      if(max_iter > 1 && isTRUE(show_progress)) {
+        pb <- cli::cli_progress_bar(
+          format = "Iter. {cli::pb_current} (crit.: {signif(crit, 3)}) [{cli::pb_bar}] {cli::pb_percent} ({cli::pb_elapsed})",
+          total = max_iter,
+          clear = TRUE
+        )
+        cli::cli_progress_update(set = 1, id = pb, force = TRUE)
+      }
       for(iter in seq_len(max_iter)) {
         ## optimize
         design <- optimize_impl(
@@ -571,7 +563,8 @@ lme_design <- R6Class(
         )
         if(suppressWarnings(check_status(design))) {
           if(iter > 1) {
-            Minv <- tryCatch(chol2inv(chol(M)), error = function(e) 0)  ## can M be singular?
+            Minv <- tryCatch(chol2inv(chol(M)), error = function(e) NULL)  
+            if(is.null(Minv)) break  ## can M be singular?
             ## backtracking line search
             for(alpha in 0.5^(0:9)) {
               new_weights <- design_weights + alpha * (design$w - design_weights)
@@ -617,14 +610,15 @@ lme_design <- R6Class(
         } else {
           break
         }
-        if(max_iter > 1 && isTRUE(show_progress) && iter < max_iter) {
-          pb$tick(
-            tokens = list(
-              iter = iter + 1,
-              crit = sprintf("%.3g", crit)
-            )
+        if(!is.null(pb) && iter < max_iter) { 
+          cli::cli_progress_update(
+            set = iter + 1,
+            id = pb
           )
         }
+      }
+      if(!is.null(pb)) { 
+        cli::cli_progress_done(id = pb)
       }
       self$design_weights <- structure(
         design_weights,
@@ -768,12 +762,12 @@ lme_design <- R6Class(
       w_opt <- NULL
       crit_opt <- -Inf
       strata_opt <- Inf
+      pb <- NULL
       if(isTRUE(show_progress) && n_repeats > 1) {
-        pb <- progress_bar$new(
-          format = sprintf("Iter: :n (%s-crit: :crit) [:bar] :percent (:elapsed)", crit),
+         pb <- cli::cli_progress_bar(
+          format = sprintf("Iter. {cli::pb_current} (%s-crit: {signif(crit_opt, 3)}) [{cli::pb_bar}] {cli::pb_percent} ({cli::pb_elapsed})", crit),
           total = n_repeats,
-          clear = FALSE,
-          show_after = 0
+          clear = TRUE
         )
       }
       if(!is.null(design_weights)) {
@@ -795,12 +789,10 @@ lme_design <- R6Class(
           set.seed(seed)
         }
         for(n in 1:n_repeats) {
-          if(isTRUE(show_progress) && n_repeats > 1) {
-            pb$tick(
-              tokens = list(
-                n = n,
-                crit = sprintf("%.3g", crit_opt)
-              )
+          if(!is.null(pb)) { 
+            cli::cli_progress_update(
+              set = n,
+              id = pb
             )
           }
           w <- round_eta_impl(
@@ -892,15 +884,16 @@ lme_design <- R6Class(
             w_opt <- w
             crit_opt <- crit_val
           }
-          if(isTRUE(show_progress) && n_repeats > 1) {
-            pb$tick(
-              tokens = list(
-                n = n_repeats - length(m_list),
-                crit = sprintf("%.3g", crit_opt)
-              )
+          if(!is.null(pb)) {
+            cli::cli_progress_update(
+              set = n_repeats - length(m_list),
+              id = pb
             )
           }
         }
+      }
+      if(!is.null(pb)) { 
+          cli::cli_progress_done(id = pb)
       }
       return(w_opt)
     },
@@ -1053,12 +1046,12 @@ lme_design <- R6Class(
       crit_opt <- -Inf
       strata_opt <- Inf
       supp_tol <- ifelse(crit == "alias", 0, (.Machine$double.eps)^(1/4))
+      pb <- NULL
       if(isTRUE(show_progress) && n_repeats > 1) {
-        pb <- progress_bar$new(
-          format = sprintf("Iter: :n (%s-crit: :crit) [:bar] :percent (:elapsed)", crit),
+        pb <- cli::cli_progress_bar(
+          format = sprintf("Iter. {cli::pb_current} (%s-crit: {signif(crit_opt, 3)}) [{cli::pb_bar}] {cli::pb_percent} ({cli::pb_elapsed})", crit),
           total = n_repeats,
-          clear = FALSE,
-          show_after = 0
+          clear = TRUE
         )
       }
       if(!mirai::daemons_set() || n_repeats < 2) {
@@ -1066,12 +1059,10 @@ lme_design <- R6Class(
           set.seed(seed)
         }
         for(n in 1:n_repeats) {
-          if(isTRUE(show_progress) && n_repeats > 1) {
-            pb$tick(
-              tokens = list(
-                n = n,
-                crit = sprintf("%.3g", crit_opt)
-              )
+          if(!is.null(pb)) { 
+            cli::cli_progress_update(
+              set = n,
+              id = pb
             )
           }
           init <- init_split_plot_strata(
@@ -1220,15 +1211,16 @@ lme_design <- R6Class(
               crit_opt <- crit_val
             }
           }
-          if(isTRUE(show_progress) && n_repeats > 1) {
-            pb$tick(
-              tokens = list(
-                n = n_repeats - length(m_list),
-                crit = sprintf("%.3g", crit_opt)
-              )
+          if(!is.null(pb)) {
+            cli::cli_progress_update(
+              set = n_repeats - length(m_list),
+              id = pb
             )
           }
         }
+      }
+      if(!is.null(pb)) { 
+        cli::cli_progress_done(id = pb)
       }
       return(w_opt)
     },

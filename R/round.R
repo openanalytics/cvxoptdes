@@ -237,7 +237,7 @@ round_highs <- function(w, m, X, orthogonal, tol = .Machine$double.eps^(1/3), ze
   n <- length(w)
   w0 <- m * w
   p <- ncol(X)
-  highs_available <- .Call("R_highs_available", NULL, PACKAGE = "cvxoptdes")
+  highs_available <- .Call(C_highs_available, NULL)
   ## reduce problem size
   if(!is.null(n_supp)) {
     u <- range(w)
@@ -433,7 +433,7 @@ round_highs <- function(w, m, X, orthogonal, tol = .Machine$double.eps^(1/3), ze
       }
       if(is.null(augment)) {
         hi_sol <- .Call(
-          "R_highs_solve",
+          C_highs_solve,
           L,                     ## linearized costs
           c(rep(0, n_supp), zeromin, rep(0, n_aux)),
           c(rep(1, n_supp), zeromax, zmax),   ## upr
@@ -447,14 +447,13 @@ round_highs <- function(w, m, X, orthogonal, tol = .Machine$double.eps^(1/3), ze
           ctrl_int,
           ctrl_bool,
           ctrl_str,
-          write_mps,                 ## mps file path
-          PACKAGE = "cvxoptdes"
+          write_mps                 ## mps file path
         )
       } else {
         A <- rbind(A0, A1, A2, A3, A4, A5)
         sol0 <- as.vector(A[, 1:n_supp, drop = FALSE] %*% augment[supp])
         hi_sol <- .Call(
-          "R_highs_solve",
+          C_highs_solve,
           L,          ## linearized costs
           c(rep(0, n_supp), zeromin, rep(0, n_aux)),
           c(pmax(rep(1., n_supp) - augment[supp], 0.), zeromax, zmax),
@@ -468,8 +467,7 @@ round_highs <- function(w, m, X, orthogonal, tol = .Machine$double.eps^(1/3), ze
           ctrl_int,
           ctrl_bool,
           ctrl_str,
-          write_mps,                 ## mps file path
-          PACKAGE = "cvxoptdes"
+          write_mps                 ## mps file path
         )
       }
       if(is.element(hi_sol$hi_model_status, c(7L, 11L, 12L, 13L, 14L, 16L, 18L, 19L))) {

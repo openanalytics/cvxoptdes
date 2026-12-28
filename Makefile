@@ -1,5 +1,6 @@
 PKGNAME=cvxoptdes
 PKGVERS=$(shell sed -n "s/Version: *\([^ ]*\)/\1/p" DESCRIPTION)
+R_LIBS=.nix-r/library
 
 .PHONY: doc vignette vignette-mkl readme manual globals examples test test-mkl covr build 
 	install install-mkl check check-valgrind packamon docker docker-check docker-test 
@@ -47,14 +48,14 @@ build-no-vignettes:
 	R CMD build . --no-build-vignettes
 
 install:
-	R CMD INSTALL --preclean .
+	R CMD INSTALL --preclean --library="$(R_LIBS)" .
 
 install-mkl:
 	. /opt/intel/oneapi/setvars.sh && \
-	R-mkl CMD INSTALL --preclean .
+	R-mkl CMD INSTALL --preclean --library=="$(R_LIBS)" .
 
 examples:
-	R -d valgrind -e "tools::testInstalledPackage(\"$(PKGNAME)\", types = \"examples\")"
+	R -e "tools::testInstalledPackage(\"$(PKGNAME)\", types = \"examples\")"
 
 check: build
 	R CMD check $(PKGNAME)_$(PKGVERS).tar.gz

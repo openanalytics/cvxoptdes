@@ -37,7 +37,7 @@ static double scs_g_crit(scs_float *xsol, SEXP J, R_len_t n, R_len_t p)
     return crit;
 }
 
-static SEXP C_scs_solve(void *data);
+static SEXP scs_solve_impl(void *data);
 
 /**
  * @brief Update SCS settings
@@ -72,7 +72,7 @@ static void update_scs_settings(SEXP ctrl_int, SEXP ctrl_dbl, ScsSettings *stgs)
 }
 
 /* cleanup memory */
-static void R_scs_solve_cleanup(void *data, Rboolean jump)
+static void scs_solve_cleanup(void *data, Rboolean jump)
 {
     if (data)
     {
@@ -139,18 +139,18 @@ static void R_scs_solve_cleanup(void *data, Rboolean jump)
  * @param[in] ctrl_int numeric R vector, numeric SCS control parameters
  * @return R list
  */
-SEXP R_scs_solve(SEXP J, SEXP f, SEXP ortho, SEXP strata, SEXP zeros, SEXP Xzero, SEXP colmeans, SEXP env, SEXP w0, SEXP K, SEXP v_sca, SEXP start, SEXP ctrl_int, SEXP ctrl_dbl)
+SEXP scs_solve_wrapper(SEXP J, SEXP f, SEXP ortho, SEXP strata, SEXP zeros, SEXP Xzero, SEXP colmeans, SEXP env, SEXP w0, SEXP K, SEXP v_sca, SEXP start, SEXP ctrl_int, SEXP ctrl_dbl)
 {
     /* function arguments */
     pdata pars = {J, f, ortho, strata, zeros, Xzero, colmeans, env, w0, K, v_sca, start, ctrl_int, ctrl_dbl, NULL, NULL, NULL, NULL, NULL, NULL};
 
     /* safe function call */
-    SEXP ans = R_UnwindProtect(C_scs_solve, &pars, R_scs_solve_cleanup, &pars, NULL);
+    SEXP ans = R_UnwindProtect(scs_solve_impl, &pars, scs_solve_cleanup, &pars, NULL);
 
     return ans;
 }
 
-static SEXP C_scs_solve(void *data)
+static SEXP scs_solve_impl(void *data)
 {
     /* function arguments */
     pdata *pars = data;

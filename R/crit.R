@@ -95,7 +95,7 @@ d_crit <- function(w, X, m = length(w), M = NULL, ln = FALSE, cost = NULL, lambd
 	if(lambda > 0) {
 		M <- M + diag(lambda, nrow = nrow(M))
 	}
-	crit <- .Call(crit_impl, M, NULL, NULL, 2L, FALSE, PACKAGE = "cvxoptdes")
+	crit <- .Call(C_crit_impl, M, NULL, NULL, 2L, FALSE)
 	if(!is.null(cost) && alpha > 0) {
 		crit <- crit - alpha * sum(cost * w) / sum(w)
 	}
@@ -120,7 +120,7 @@ a_crit <- function(w, X, m = length(w), M = NULL, cost = NULL, lambda = 0, alpha
 	if(lambda > 0) {
 		M <- M + diag(lambda, nrow = nrow(M))
 	}
-	crit <- .Call(crit_impl, M, NULL, NULL, 0L, TRUE, PACKAGE = "cvxoptdes")
+	crit <- .Call(C_crit_impl, M, NULL, NULL, 0L, TRUE)
 	if(!is.null(cost) && alpha > 0) {
 		crit <- crit - alpha * sum(cost * w) / sum(w)
 	}
@@ -143,7 +143,7 @@ i_crit <- function(w, X, m = length(w), M = NULL, cost = NULL, lambda = 0, alpha
 		M <- M + diag(lambda, nrow = nrow(M))
 	}
 	XtX <- crossprod(X)
-	crit <- .Call(crit_impl, M, X, XtX, 1L, TRUE, PACKAGE = "cvxoptdes")
+	crit <- .Call(C_crit_impl, M, X, XtX, 1L, TRUE)
 	if(!is.null(cost) && alpha > 0) {
 		crit <- crit - alpha * sum(cost * w) / sum(w)
 	}
@@ -165,7 +165,7 @@ g_crit <- function(w, X, m = length(w), M = NULL, cost = NULL, lambda = 0, alpha
 	if(lambda > 0) {
 		M <- M + diag(lambda, nrow = nrow(M))
 	}
-	crit <- .Call(crit_impl, M, X, NULL, 3L, FALSE, PACKAGE = "cvxoptdes")
+	crit <- .Call(C_crit_impl, M, X, NULL, 3L, FALSE)
 	if(!is.null(cost) && alpha > 0) {
 		crit <- crit - alpha * sum(cost * w) / sum(w)
 	}
@@ -184,7 +184,7 @@ alias_crit <- function(w, X, m = length(w), M = NULL, ortho = NULL, cost = NULL,
 		wsqrt <- sqrt(pmax(w1, 0) / sum(w1))
 		M <- crossprod(wsqrt * X1)
 	}
-	crit <- .Call(crit_impl, M, NULL, ortho, 4L, TRUE, PACKAGE = "cvxoptdes")
+	crit <- .Call(C_crit_impl, M, NULL, ortho, 4L, TRUE)
 	if(!is.null(cost) && alpha > 0) {
 		crit <- crit - alpha * sum(cost * w) / sum(w)
 	}

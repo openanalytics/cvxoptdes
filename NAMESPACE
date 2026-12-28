@@ -16,6 +16,11 @@ importFrom(Matrix,
   t
 )
 importFrom(R6,R6Class)
+importFrom(cli,
+  cli_progress_bar,
+  cli_progress_done,
+  cli_progress_update
+)
 importFrom(methods,as)
 importFrom(mgcv,gam)
 importFrom(mirai,
@@ -24,7 +29,6 @@ importFrom(mirai,
   mirai,
   race_mirai
 )
-importFrom(progress,progress_bar)
 importFrom(reformulas,mkReTrms)
 importFrom(stats,
   as.formula,
@@ -47,4 +51,4 @@ importFrom(utils,
   installed.packages,
   modifyList
 )
-useDynLib(cvxoptdes, .registration = TRUE)
+useDynLib(cvxoptdes, .registration = TRUE, .fixes = "C_")

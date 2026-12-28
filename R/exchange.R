@@ -21,7 +21,7 @@ dist_exchange <- function(w, X, strata = NULL, max_iter = 100, tol = .Machine$do
   xi <- matrix(nrow = max_iter, ncol = 2)
   ## pairwise distances
   alldist <- as.matrix(dist(X1, method = "euclidean"))
-  newdist <- .Call(dist_impl, X1, X, as.integer(c(wloc, wloc0)), PACKAGE = "cvxoptdes")
+  newdist <- .Call(C_dist_impl, X1, X, as.integer(c(wloc, wloc0)))
   for(iter in 1:max_iter) {
     if(type == "dist-sum") {
       ## maximize sum of pairwise distances
@@ -33,11 +33,11 @@ dist_exchange <- function(w, X, strata = NULL, max_iter = 100, tol = .Machine$do
       ## minimum pairwise distance after removing x_i
       alldist[row(alldist) == col(alldist)] <- Inf
       allmin <- apply(alldist, 1, min)
-      loomin <- .Call(delta_min_impl, as.matrix(allmin, ncol = 1), tol, PACKAGE = "cvxoptdes")
+      loomin <- .Call(C_delta_min_impl, as.matrix(allmin, ncol = 1), tol)
       delta1 <- array(loomin, dim = dim(newdist))
       delta1[cbind(seq_along(c(wloc, wloc0)), c(wloc, wloc0))] <- 0
       ## minimum pairwise distance after adding x_j
-      delta2 <- .Call(delta_min_impl, newdist, 0.0, PACKAGE = "cvxoptdes")
+      delta2 <- .Call(C_delta_min_impl, newdist, 0.0)
       delta <- pmin(delta1, delta2) - min(allmin)
     }
     if(!is.null(augment)) {
@@ -93,12 +93,12 @@ dist_exchange <- function(w, X, strata = NULL, max_iter = 100, tol = .Machine$do
       ## update distance matrices
       wloc <- rep(1:n, times = w)
       X1 <- X[c(wloc, wloc0), , drop = FALSE]
-      xin_dist <- .Call(dist_impl, X[xin, , drop = FALSE], X1, -1L, PACKAGE = "cvxoptdes")
+      xin_dist <- .Call(C_dist_impl, X[xin, , drop = FALSE], X1, -1L)
       xin_loc <- which(wloc == xin)[1] - 1L
       alldist <- alldist[-xout_loc, -xout_loc]
       alldist <- append_impl(alldist, xin_dist[-(xin_loc + 1)], after = xin_loc, margin = 1L)
       alldist <- append_impl(alldist, xin_dist, after = xin_loc, margin = 2L)
-      xin_newdist <- .Call(dist_impl, X[xin, , drop = FALSE], X, as.integer(xin), PACKAGE = "cvxoptdes")
+      xin_newdist <- .Call(C_dist_impl, X[xin, , drop = FALSE], X, as.integer(xin))
       newdist <- newdist[-xout_loc, ]
       newdist <- append_impl(newdist, xin_newdist, after = xin_loc, margin = 1L)
     } else {
@@ -285,15 +285,15 @@ exchange_impl_loop <- function(w, wloc, m, X, M, Minv, critval, critval_m, XtX =
     ## delta function
     if(is.na(eta) || eta <= 0) {
       if(crit == "D") {
-        delta <- .Call(d_delta, as.integer(wloc), X, Minv, PACKAGE = "cvxoptdes")
+        delta <- .Call(C_d_delta, as.integer(wloc), X, Minv)
       } else if(crit == "A") {
-        delta <- .Call(a_delta, as.integer(wloc), X, Minv, PACKAGE = "cvxoptdes")
+        delta <- .Call(C_a_delta, as.integer(wloc), X, Minv)
       } else if(crit == "I") {
-        delta <- .Call(i_delta, as.integer(wloc), X, XtX, M, Minv, PACKAGE = "cvxoptdes")
+        delta <- .Call(C_i_delta, as.integer(wloc), X, XtX, M, Minv)
       } else if(crit == "G") {
-        delta <- .Call(g_delta, as.integer(wloc), X, M, Minv, PACKAGE = "cvxoptdes")
+        delta <- .Call(C_g_delta, as.integer(wloc), X, M, Minv)
       } else if(crit== "alias") {
-        delta <- .Call(alias_delta, as.integer(wloc), X, M, ortho, PACKAGE = "cvxoptdes")
+        delta <- .Call(C_alias_delta, as.integer(wloc), X, M, ortho)
       }
     } else {
       ## unweighted criterion
@@ -437,9 +437,9 @@ exchange_impl_loop <- function(w, wloc, m, X, M, Minv, critval, critval_m, XtX =
 }
 
 double_rank1_update <- function(Minv, u, v) {
-  Minv <- .Call(rank1_update, Minv, u, sgn = 1.0, PACKAGE = "cvxoptdes")
+  Minv <- .Call(C_rank1_update, Minv, u, 1.0)
   if(!is.null(Minv)) {
-    Minv <- .Call(rank1_update, Minv, v, sgn = -1.0, PACKAGE = "cvxoptdes")
+    Minv <- .Call(C_rank1_update, Minv, v, -1.0)
   }
   return(Minv)
 }
@@ -490,7 +490,7 @@ exchange_delta_eta <- function(wloc, X, Z, Zind, eta, crit0, crit, XtX = NULL) {
   }
   ## initial delta matrix
   crit1 <- match(crit, c("A", "I", "D", "G", "alias")) - 1L
-  delta <- .Call(delta_eta, as.integer(wloc), X, A, as.integer(zseq), crit1, crit0, as.integer(Zind), Vli, Xi, Ai, PACKAGE = "cvxoptdes")
+  delta <- .Call(C_delta_eta, as.integer(wloc), X, A, as.integer(zseq), crit1, crit0, as.integer(Zind), Vli, Xi, Ai)
   ## update delta matrix
   if (crit == "D") {
     delta <- exp(delta - crit0) - 1

@@ -167,12 +167,12 @@
 #' @importFrom stats lm model.frame model.matrix as.formula dist runif na.omit terms quantile contrasts
 #' @importFrom R6 R6Class
 #' @importFrom utils installed.packages combn modifyList globalVariables
-#' @importFrom progress progress_bar
+#' @importFrom cli cli_progress_bar cli_progress_update cli_progress_done
 #' @importFrom methods as
 #' @importFrom mirai daemons_set mirai race_mirai everywhere
 #' @references Pukelsheim, F., and Rieder S. (1992) \emph{"Efficient rounding of approximate designs"}, Biometrika.
 #' @seealso \url{https://www.cvxgrp.org/scs/}
-#' @useDynLib cvxoptdes, .registration = TRUE
+#' @useDynLib cvxoptdes, .registration = TRUE, .fixes = "C_"
 #' @examples
 #'
 #' ## Getting started
@@ -706,18 +706,13 @@ lm_design <- R6Class(
       penalty0 <- penalty_fun(design_weights)
       ## iterative reweighting scheme
       if(isTRUE(show_progress)) {
-        pb <- progress_bar$new(
-          format = "Iter: :iter (P(w)/P(w0): :rel_cost) [:bar] :percent (:elapsed)",
-          total = max_iter + 1,
-          clear = FALSE,
-          show_after = 0
+        rel_cost <- 1
+        pb <- cli::cli_progress_bar(
+          format = "Iter. {cli::pb_current} (P(w)/P(w0): {signif(rel_cost, 3)}) [{cli::pb_bar}] {cli::pb_percent} ({cli::pb_elapsed})",
+          total = max_iter,
+          clear = TRUE
         )
-        pb$tick(
-          tokens = list(
-            iter = 0,
-            rel_cost = "1"
-          )
-        )
+        cli::cli_progress_update(set = 0, id = pb, force = TRUE)
       }
       warm_start <- NULL   ## warm-start solution
       if(!is.null(self$weights)) {
@@ -760,11 +755,10 @@ lm_design <- R6Class(
           return_sol = TRUE
         )
         if(isTRUE(show_progress)) {
-          pb$tick(
-            tokens = list(
-              iter = iter,
-              rel_cost = sprintf("%.3g", penalty_fun(design$w) / penalty0)
-            )
+          rel_cost <- penalty_fun(design$w) / penalty0
+          cli::cli_progress_update(
+            set = iter,
+            id = pb
           )
         }
         if(suppressWarnings(check_status(design))) {
@@ -778,6 +772,9 @@ lm_design <- R6Class(
         } else {
           break
         }
+      }
+      if (isTRUE(show_progress)) {
+        cli::cli_progress_done(id = pb)
       }
       design_weights <- update_crit(w1 = design_weights, X = Xw, crit = criterion, lambda = self$lambda)
       attr(design_weights, "criterion")[["crit.rel.eff"]] <- NULL
@@ -990,12 +987,12 @@ lm_design <- R6Class(
       w_opt <- NULL
       crit_opt <- -Inf
       strata_opt <- Inf
+      pb <- NULL
       if(isTRUE(show_progress) && n_repeats > 1) {
-        pb <- progress_bar$new(
-          format = sprintf("Iter: :n (%s-crit: :crit) [:bar] :percent (:elapsed)", crit),
+        pb <- cli::cli_progress_bar(
+          format = sprintf("Iter. {cli::pb_current} (%s-crit: {signif(crit_opt, 3)}) [{cli::pb_bar}] {cli::pb_percent} ({cli::pb_elapsed})", crit),
           total = n_repeats,
-          clear = FALSE,
-          show_after = 0
+          clear = TRUE
         )
       }
       if(method != "orthogonal") {
@@ -1022,12 +1019,10 @@ lm_design <- R6Class(
             set.seed(seed)
           }
           for(n in 1:n_repeats) {
-            if(isTRUE(show_progress) && n_repeats > 1) {
-              pb$tick(
-                tokens = list(
-                  n = n,
-                  crit = sprintf("%.3g", crit_opt)
-                )
+            if(!is.null(pb)) { 
+              cli::cli_progress_update(
+                set = n,
+                id = pb
               )
             }
             w <- round_impl(
@@ -1117,15 +1112,16 @@ lm_design <- R6Class(
               w_opt <- w
               crit_opt <- crit_val
             }
-            if(isTRUE(show_progress) && n_repeats > 1) {
-              pb$tick(
-                tokens = list(
-                  n = n_repeats - length(m_list),
-                  crit = sprintf("%.3g", crit_opt)
-                )
+            if(!is.null(pb)) {
+              cli::cli_progress_update(
+                set = n_repeats - length(m_list),
+                id = pb
               )
             }
           }
+        }
+        if(!is.null(pb)) { 
+          cli::cli_progress_done(id = pb)
         }
       } else if(method == "orthogonal") {
         ## highs optimization
@@ -1446,9 +1442,8 @@ optimize_impl <- function(X, criterion, cost, weights = NULL, orthogonal = NULL,
 
   ## optimize design
   design <- .Call(
-    "R_scs_solve",
-    X, cost, orthogonal, strata, zeros, Xzero, colmeans, environment(), w0, K, v_sca, start, ctrl_int, ctrl_dbl,
-    PACKAGE = "cvxoptdes"
+    C_scs_solve_wrapper,
+    X, cost, orthogonal, strata, zeros, Xzero, colmeans, environment(), w0, K, v_sca, start, ctrl_int, ctrl_dbl
   )
   ## shift augmented design weights
   if(!is.null(w0) && gamma > 0) {

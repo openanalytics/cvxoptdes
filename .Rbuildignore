@@ -39,3 +39,9 @@
 ^cran-comments\.md$
 ^CITATION\.cff$
 ^LICENSE$
+^\.direnv$
+^\.envrc$
+^flake\.lock$
+^.*\.nix$
+^\.nix-r$
+^result$
